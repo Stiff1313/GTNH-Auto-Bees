@@ -196,13 +196,14 @@ end
 --
 -- Two bees of the same species are not equally good: production speed,
 -- fertility, working at night, in the rain and without a view of the sky all
--- make a hive worth more, and a few effects are worth avoiding. Alleles come
--- back as names ("Fastest", "forestry.speedFastest"), so they are matched by
--- substring and ranked.
+-- make a hive worth more, and a few effects are worth avoiding.
 ----------------------------------------------------------------------
+-- Numeric Forestry values in rank order, including GTNH's Blinding speed.
+local speedValues = { 0.3, 0.6, 0.8, 1.0, 1.2, 1.4, 1.7, 2.0 }
+local lifespanValues = { 10, 20, 30, 35, 40, 45, 50, 60, 70 }
 genome.speedRank = { slowest = 1, slower = 2, slow = 3, normal = 4, fast = 5, faster = 6, fastest = 7, blinding = 8 }
 genome.lifespanRank = { shortest = 1, shorter = 2, short = 3, shortened = 4, normal = 5,
-  long = 6, elongated = 7, longer = 8, longest = 9 }
+  elongated = 6, long = 7, longer = 8, longest = 9 }
 genome.effectRank = {
   radioactive = -6, ignition = -4, explorer = -1, aggressive = -3, misanthrope = -3, glacial = -3,
   none = 0, beatific = 2, fertile = 3, heroic = 3, exploration = 2, snowing = 1, creeper = -2,
@@ -228,7 +229,14 @@ genome.traitWeights = {
   effect = 2,
 }
 
-local function rankOf(ranks, value, default)
+local function rankOf(ranks, value, default, values)
+  if values and type(value) == "number" then
+    -- Java floats can differ slightly from Lua's decimal literals.
+    for rank, v in ipairs(values) do
+      if math.abs(value - v) < 0.0001 then return rank end
+    end
+    return default
+  end
   if value == nil then return default or 0 end
   local text = tostring(value):lower()
   local bestKey, bestRank
@@ -248,9 +256,9 @@ function genome.quality(stack, weights)
   local a = stack.individual.active
   local w = weights or genome.traitWeights
   local score = 0
-  score = score + (w.speed or 0) * rankOf(genome.speedRank, a.speed, 4)
+  score = score + (w.speed or 0) * rankOf(genome.speedRank, a.speed, 4, speedValues)
   score = score + (w.fertility or 0) * (tonumber(a.fertility) or 2)
-  score = score + (w.lifespan or 0) * rankOf(genome.lifespanRank, a.lifespan, 5)
+  score = score + (w.lifespan or 0) * rankOf(genome.lifespanRank, a.lifespan, 5, lifespanValues)
   if a.nocturnal then score = score + (w.nocturnal or 0) end
   if a.tolerantFlyer then score = score + (w.tolerantFlyer or 0) end
   if a.caveDwelling then score = score + (w.caveDwelling or 0) end
