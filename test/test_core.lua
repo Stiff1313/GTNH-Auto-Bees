@@ -160,6 +160,13 @@ T.run("genome", function()
     return { name = "Forestry:beeDroneGE", label = "Common Drone", size = 1,
       individual = { type = "bee", isAnalyzed = true, active = a, inactive = a } }
   end
+  local reference = bee({ speed = 2.0, lifespan = 70, fertility = 4, nocturnal = true,
+    tolerantFlyer = true, caveDwelling = true, effect = "forestry.allele.effect.none" })
+  reference.individual.isNatural = true
+  T.eq(genome.quality(reference), 40, "measured Fluorine traits")
+  T.eq(genome.quality(bee({ speed = 0.30000001192092896 }), { speed = 1 }), 1, "Java float speed")
+  T.eq(genome.quality(bee({ lifespan = 45 }), { lifespan = 1 }), 6, "Elongated lifespan")
+  T.eq(genome.quality(bee({ lifespan = "Long" }), { lifespan = 1 }), 7, "Long follows Elongated")
   local plain = bee({ speed = "Normal", fertility = 2, lifespan = "Normal" })
   local better = bee({ speed = "Fastest", fertility = 4, lifespan = "Shortest",
     nocturnal = true, tolerantFlyer = true, caveDwelling = true, effect = "forestry.effectBeatific" })
